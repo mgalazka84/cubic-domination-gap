@@ -1,0 +1,5 @@
+Clause subsets per case: 524288
+forced=none, budget=14, residual=30497, feasible=0
+forced=   3, budget=15, residual=66797, feasible=0
+forced=  11, budget=15, residual=62729, feasible=0
+forced=  27, budget=15, residual=62741, feasible=0

@@ -1,0 +1,10 @@
+Base graph connected after each of 1225 two-vertex deletions.
+forced=none, budget=14, states=437027, feasible=False
+forced=   3, budget=15, states=416402, feasible=False
+forced=  11, budget=15, states=464599, feasible=False
+forced=  27, budget=15, states=479825, feasible=False
+The 15- and 16-vertex witnesses dominate the entire fragment.
+t=3: n=150, gamma_e=45, gamma=46
+t=4: n=200, gamma_e=60, gamma=62
+t=5: n=250, gamma_e=75, gamma=77
+t=6: n=300, gamma_e=90, gamma=92
