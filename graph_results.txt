@@ -8,3 +8,4 @@ t=3: n=150, gamma_e=45, gamma=46
 t=4: n=200, gamma_e=60, gamma=62
 t=5: n=250, gamma_e=75, gamma=77
 t=6: n=300, gamma_e=90, gamma=92
+Zero-threshold block: n=20, gamma=5, gamma_e=6

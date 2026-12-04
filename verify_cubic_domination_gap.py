@@ -2,7 +2,7 @@
 
 Python 3.10+ and its standard library suffice. The ordered signed triples
 come from Appendix A of K. Afrasyab, arXiv:2609.10783, using the previously
-released TxGraffiti example (doi:10.5281/zenodo.21852504). See README.md.
+released TxGraffiti example (Zenodo record 21852504). See README.md.
 """
 import argparse
 import json
@@ -127,7 +127,7 @@ def check_fragment(graph):
 
 
 def family(t):
-    """Return G(B_t), an optimal dominating set and a minimum maximal matching."""
+    """Return the cyclic G_t, an optimal dominating set and an efficient matching."""
     if t < 3:
         raise ValueError("The cyclic construction requires t >= 3.")
     base = base_graph()
@@ -150,23 +150,54 @@ def family(t):
     return graph, dominating, matching
 
 
+def check_efficient_matching(graph, matching):
+    partners = {}
+    for u, v in matching:
+        check(u != v and v in graph[u], "Missing matching edge")
+        check(u not in partners and v not in partners, "Matching edges meet")
+        partners[u] = v
+        partners[v] = u
+    for u, neighbours in enumerate(graph):
+        for v in neighbours:
+            if u < v and partners.get(u) != v:
+                check((u in partners) != (v in partners),
+                      "An edge outside the matching must have one matched endpoint")
+
+
 def verify_family(t, *, verify_connectivity=False):
     graph, dominating, matching = family(t)
     vertices = set(range(len(graph)))
-    matched = {v for edge in matching for v in edge}
-    unmatched = vertices - matched
     check(all(len(row) == 3 for row in graph), "Family graph is not cubic")
-    check(all(v in graph[u] for u, v in matching), "Missing matching edge")
-    check(len(matching) == 15*t and len(matched) == 2*len(matching),
-          "Matching size or disjointness failed")
-    check(all(graph[u].isdisjoint(unmatched) for u in unmatched),
-          "Matching is not maximal")
+    check(len(matching) == 15*t, "Matching size")
+    check_efficient_matching(graph, matching)
     check(len(dominating) == 15*t + (t+2)//3, "Domination witness size")
     check(closed_union(graph, dominating) == vertices, "Domination witness coverage")
     if verify_connectivity:
         check_three_connectivity(graph)
     print(f"t={t}: n={len(graph)}, gamma_e={len(matching)}, gamma={len(dominating)}")
     return graph, dominating, matching
+
+
+def check_zero_threshold_block():
+    """Subdivide the cube and pair its subdivision vertices as in the proof."""
+    graph = [set() for _ in range(20)]
+    for i in range(6):
+        rim = 8 + i
+        spoke = 14 + i
+        add_edge(graph, i, rim)
+        add_edge(graph, rim, (i + 1) % 6)
+        add_edge(graph, i, spoke)
+        add_edge(graph, spoke, 6 + i % 2)
+    matching = [(v, v + 1) for v in range(8, 20, 2)]
+    for u, v in matching:
+        add_edge(graph, u, v)
+    check(all(len(neighbours) == 3 for neighbours in graph), "Block is not cubic")
+    check_efficient_matching(graph, matching)
+    chosen = {6, 7, 8, 10, 12}
+    check(closed_union(graph, chosen) == set(range(20)), "Block witness coverage")
+    check(4 * len(chosen) == len(graph), "Vertex counting lower bound")
+    check(5 * len(matching) == 3 * len(graph) // 2, "Edge counting lower bound")
+    print("Zero-threshold block: n=20, gamma=5, gamma_e=6")
 
 
 def export_example(t, output):
@@ -200,6 +231,7 @@ def main():
     check_fragment(base)
     for t in (3, 4, 5, 6):
         verify_family(t, verify_connectivity=(t == 3))
+    check_zero_threshold_block()
 
 
 if __name__ == "__main__":

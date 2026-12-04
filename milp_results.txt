@@ -1,0 +1,6 @@
+H: optimum=16
+F, internal targets: optimum=15
+F, terminal 3 forced: optimum=16
+F, terminal 11 forced: optimum=16
+F, terminal 27 forced: optimum=16
+G_3: optimum=46
